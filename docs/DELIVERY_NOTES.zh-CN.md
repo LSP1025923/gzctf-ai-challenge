@@ -1,17 +1,18 @@
-# 交付说明（2026-11-15）
+# 交付说明（2026-11-28）
 
-本包是 GZCTF「AI 题目流量检测 + 金丝雀闭环」版本的全部源码、文档与题目镜像补丁。
+本包是 GZCTF「AI 题目流量检测 + 金丝雀闭环 + 队伍风险画像」版本的全部源码、文档与题目镜像补丁。
 
 ## 组件与版本
 
 | 项目 | 值 |
 |---|---|
-| 平台镜像 | `gzctf-ai-canary:20261115`（当前线上） |
-| 上一版镜像 | `gzctf-ai-canary:20261114`（可回滚） |
-| 回滚基线 | `gzctf-ai-challenge:20261114` |
-| 部署备份 | `/opt/gzctf/backups/canary_deploy_20261115_163433` |
+| 平台镜像 | `gzctf-ai-canary:20261125-ui`（当前线上：r4 后端 + 新版监控界面） |
+| 上一版镜像 | `gzctf-ai-canary:20261115-r4`（可回滚） |
+| 回滚基线 | `gzctf-ai-canary:pre-ui-20261124` |
+| 部署备份 | `/opt/gzctf/backups/db_2026-11-24_2247.sql.gz` 等（每日 03:30 自动备份） |
 | 单元测试 | 266/266 通过 |
 | 前端构建 | 通过（构建产物已包含在平台镜像内） |
+| GitHub 仓库 | `LSP1025923/gzctf-ai-challenge`（公开快照） |
 
 ## 已实现功能
 
@@ -20,7 +21,10 @@
 3. 自报后平台通过 Docker exec 将容器 `/flag` 替换为确定性标记 flag；
 4. 提交标记 flag 正常判对，并生成高置信 `CanaryFlag` 事件；
 5. 官方 AI API 域名清单扩展（Gemini API、智谱、百炼、火山方舟、星火、Grok、Mistral、百川、MiniMax、OpenRouter、SiliconFlow 等）；
-6. 监控页展示 AI 风险事件与证据类型，支持人工复核。
+6. 监控页展示 AI 风险事件与证据类型，支持人工复核；
+7. **监控界面改版**：主页只显示每支队伍的客户端画像总览（强证据/待复核/证据分布/累计风险分/命中指示值/最近观测），点击队伍进入该队事件详情；
+8. **队伍画像接口**：`GET /api/games/{gameId}/ai-risk/profiles`；
+9. **证据类型扩展至 10 种**（新增 TLS/HTTP/SSH 指纹、侦察探测、探针命中、脚本化客户端等弱信号），并新增对应 EF 迁移。
 
 ## 题目配置
 
@@ -37,10 +41,19 @@ FlaskPIN 使用补丁镜像（`tools/challenge-ai-patch/xj-pypin`），已推送
 
 ## 文档索引
 
-- `docs/AI_RISK_MONITORING.zh-CN.md`：部署、配置、验收、边界与回滚（最新）；
+- `docs/AI_RISK_MONITORING.zh-CN.md`：部署、配置、监控界面、接口、证据类型、附件上传大小、验收、边界与回滚（最新，2026-11-28 更新）；
 - `docs/GZCTF_AI题目流量检测版_交付文档_20261114.docx`：11-14 版本的排版交付文档，早于金丝雀闭环，仅作背景参考；
 - `tools/ai-risk-collector/README.zh-CN.md`：出口采集器说明；
 - `tools/challenge-ai-patch/README.zh-CN.md`：题目镜像补丁说明。
+
+## 2026-11-28 更新
+
+- 监控界面改版：主页只保留队伍风险总览（客户端画像），点击队伍行下钻到该队事件详情（筛选、分页、人工复核）；前端 SignalR 实时刷新保留。
+- 后端新增 `GET /api/games/{gameId}/ai-risk/profiles` 队伍画像接口，实体/接口层与线上 r4 镜像行为对齐。
+- 证据类型扩展为 10 种，新增迁移 `20261115120000_AlterAiRiskEvidenceTypes`、`20261115193000_AddScriptedClientEvidenceType`（迁移 ID 与线上库迁移历史一致，接生产库不会重复建约束）。
+- 附件上传大小：Kestrel 默认 30,000,000 字节，超过时 `/api/assets` 返回 400 `Request body too large`，浏览器表现为 network error；当前线上已配置 `GZCTF_Kestrel__Limits__MaxRequestBodySize=268435456`（256MB），修改后重启容器生效。
+- 源码上传至 GitHub `LSP1025923/gzctf-ai-challenge`（public，默认分支 `main`，单次快照提交）。完整 Git 历史保留在本地仓库 `ai-challenge` 分支（因代理对大 pack 截断，未能推送完整历史）。
+- 已知差异：线上 r4 镜像中的 `AiChallengeScriptedClientTracker`、增强版 `AiChallengeTrafficInspector`（TLS/SSH 指纹、侦察探测、探针命中、脚本化客户端等信号生产端）未包含在仓库快照内；仓库已对齐监控展示所需的枚举、模型、接口与迁移，构建出的平台可正常展示全部证据类型。
 
 ## 已知边界
 

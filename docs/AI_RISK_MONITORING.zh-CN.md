@@ -1,5 +1,7 @@
 # AI 辅助解题风险监控
 
+> 文档版本：2026-11-28（含监控界面改版：队伍总览 + 详情下钻）
+
 本功能提供两条相互独立的风险信号来源：
 
 - **题目流量检测**：检查经过 GZCTF `PlatformProxy` 的真实题目 TCP 流量。它不会检查平台首页、登录页或题目详情 API。
@@ -108,6 +110,66 @@ GZCTF_AiDetectionPolicy__CorrelationWindowMinutes=15
 - `AttributionAmbiguous=true`。
 
 监控页会展示风险分、证据类型、题目、队伍和关联提交信息。比赛监控人员必须结合提交时间、题目交互、队伍说明和申诉材料复核，不能仅凭一个信号处罚选手。
+
+## 监控界面
+
+监控界面提供两级视图，避免大量风险事件淹没队伍维度：
+
+1. **队伍总览（主页）**：只显示存在风险事件的队伍，一行一支队伍，列为：
+   - 队伍（头像 + 队名）；
+   - 强证据 / 待复核数量（强证据按前 4 类高风险证据统计）；
+   - 证据分布（各类证据类型 × 数量徽章）；
+   - 累计风险分（按阈值着色：≥70 红、≥40 橙、其余黄）；
+   - 命中指示值（最多显示 4 条，其余折叠为 `+N`）；
+   - 最近观测时间。
+2. **队伍详情（点击队伍行进入）**：只显示该队的事件列表，支持状态筛选（全部 / 待复核 / 已确认 / 已排除 / 证据不足）、分页、人工复核弹窗与返回按钮。事件表列：时间、证据类型与指示值、风险分、风险依据、复核状态、操作。
+
+界面通过 SignalR（`ReceivedAiRiskEvent`）实时刷新；空状态分别提示“暂无队伍存在风险信号”（主页）和“当前筛选条件下没有风险事件”（详情）。
+
+## 证据类型与强度
+
+| 证据类型 | 强度 | 含义 |
+|---|---|---|
+| `NetworkDomain` | 强 | 出口采集命中的 AI 服务域名（chatgpt.com 等） |
+| `AgentHeader` | 强 | 题目流量中带有效 Proof 的请求自报 `X-Llm-Id` |
+| `Honeypot` | 强 | 题目流量中带有效 Proof 的请求访问蜜罐路径 |
+| `CanaryFlag` | 强 | 自报后容器 flag 被改写为标记变体，且队伍提交了该标记 flag |
+| `TlsFingerprint` | 弱 | 题目流量的 TLS ClientHello 指纹命中 Agent 客户端指纹库 |
+| `ClientFingerprint` | 弱 | HTTP 客户端特征命中 Agent 工具链 |
+| `SshFingerprint` | 弱 | SSH 客户端 banner 命中 Agent 工具链 |
+| `ReconProbe` | 弱 | 访问了自动化工具常见侦察路径 |
+| `ProbeFetch` | 弱 | 客户端渲染题目页面并加载了诱饵探针资源 |
+| `ScriptedClient` | 弱 | 非浏览器客户端持续请求（脚本化流量分类） |
+
+队伍画像中的“强证据”数量只统计前四类（`NetworkDomain`、`AgentHeader`、`Honeypot`、`CanaryFlag`），弱信号仅作趋势参考，不能单独作为处罚依据。
+
+## 监控接口
+
+以下接口均需要 `Monitor` 及以上权限（`[RequireMonitor]`）：
+
+| 方法 | 路径 | 说明 |
+|---|---|---|
+| `GET` | `/api/games/{gameId}/ai-risk/profiles` | 返回每支队伍的客户端画像数组（参与记录 ID、队伍、证据分布、命中指示值、累计风险分、待复核数、强证据数、最近观测时间） |
+| `GET` | `/api/games/{gameId}/ai-risk/events?status=&count=&skip=` | 风险事件列表（分页，`count` 取值 1-100） |
+| `PUT` | `/api/games/{gameId}/ai-risk/events/{eventId}/review` | 人工复核，请求体 `{ status, note, version }`，`version` 用于乐观并发控制 |
+
+采集器上报接口 `POST /api/games/{gameId}/ai-risk/observations` 需要管理员会话或 API Token，见下文“可选的出口元数据采集”。
+
+## 上传与请求体大小
+
+管理端给题目添加附件时，前端先调用 `POST /api/assets` 上传文件，再调用附件绑定接口。GZCTF 的控制器只放开了表单层限制，**Kestrel 的请求体上限仍是默认的 30,000,000 字节（约 28.6MB）**，超过时接口返回：
+
+```text
+400 {"title":"Failed to read the request form. Request body too large. The max request body size is 30000000 bytes."}
+```
+
+浏览器在提前断开的上传中通常只显示 `Network Error`，容易误判为网络故障。部署时应按需放大该限制：
+
+```text
+GZCTF_Kestrel__Limits__MaxRequestBodySize=268435456   # 256MB
+```
+
+通过环境变量或 `appsettings.json` 的 `Kestrel:Limits:MaxRequestBodySize` 配置均可，修改后重启容器生效。上传大文件前请确认磁盘空间充足。
 
 ## 可选的出口元数据采集
 
