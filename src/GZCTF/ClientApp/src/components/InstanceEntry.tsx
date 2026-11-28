@@ -43,13 +43,20 @@ interface CountdownProps {
 }
 
 interface EntryRowProps {
-  /** Port label, only shown for multi-port challenges */
-  portLabel?: string
+  /** Container port this entry belongs to */
+  port?: number
   /** Raw entry string from the backend: `guid` for single port, `guid:port` for multi-port proxy */
   entry: string
   isPreview?: boolean
   /** WSRX tunnels already registered for this instance */
   label?: string
+  /**
+   * Tunnel name shown in the local WSRX client.
+   * Multi-port challenges must include the port so tunnels stay distinguishable.
+   */
+  tunnelLabel?: string
+  /** Whether this entry is one of several ports of the same instance */
+  multiPort?: boolean
 }
 
 const Countdown: FC<CountdownProps> = (props) => {
@@ -89,7 +96,7 @@ const Countdown: FC<CountdownProps> = (props) => {
   )
 }
 
-const EntryRow: FC<EntryRowProps> = ({ portLabel, entry, isPreview, label }) => {
+const EntryRow: FC<EntryRowProps> = ({ port, entry, isPreview, label, tunnelLabel, multiPort }) => {
   const { wsrx, wsrxState, wsrxOptions } = useWsrx()
   const { config } = useConfig()
   const { t } = useTranslation()
@@ -120,7 +127,9 @@ const EntryRow: FC<EntryRowProps> = ({ portLabel, entry, isPreview, label }) => 
     const requestProxy = async () => {
       try {
         const traffic = await wsrx.add({
-          label: label ?? portLabel,
+          // WSRX displays this name in its own UI, so the port must be part of it
+          // for multi-port challenges.
+          label: tunnelLabel ?? label,
           remote: proxyTarget,
           local: localAddr,
         })
@@ -131,7 +140,7 @@ const EntryRow: FC<EntryRowProps> = ({ portLabel, entry, isPreview, label }) => 
     }
 
     requestProxy()
-  }, [proxyTarget, isWsrxUsable, label, portLabel, wsrxOptions.allowLan])
+  }, [proxyTarget, isWsrxUsable, label, tunnelLabel, wsrxOptions.allowLan])
 
   const useLocal = isWsrxUsable && !useOriginal
   const entryValue = useLocal ? localEntry : proxyTarget
@@ -154,20 +163,30 @@ const EntryRow: FC<EntryRowProps> = ({ portLabel, entry, isPreview, label }) => 
     <TextInput
       label={
         <Text size="sm" fw="bold">
-          {portLabel ?? t('challenge.content.instance.entry.label')}
+          {port === undefined
+            ? t('challenge.content.instance.entry.label')
+            : t('challenge.content.instance.entry.port', { port })}
         </Text>
       }
       description={
-        isPlatformProxy &&
-        !isPreview && (
-          <Text span size="sm">
-            {t('challenge.content.instance.entry.description.proxy')}
-            &nbsp;
-            <Anchor href="https://github.com/XDSEC/WebSocketReflectorX/releases" target="_blank" rel="noreferrer">
-              {t('challenge.content.instance.entry.description.anchor')}
-            </Anchor>
-          </Text>
-        )
+        !isPreview ? (
+          <Stack gap={0}>
+            {multiPort && port !== undefined && (
+              <Text span size="sm">
+                {t('challenge.content.instance.entry.port_hint', { port })}
+              </Text>
+            )}
+            {isPlatformProxy && (
+              <Text span size="sm">
+                {t('challenge.content.instance.entry.description.proxy')}
+                &nbsp;
+                <Anchor href="https://github.com/XDSEC/WebSocketReflectorX/releases" target="_blank" rel="noreferrer">
+                  {t('challenge.content.instance.entry.description.anchor')}
+                </Anchor>
+              </Text>
+            )}
+          </Stack>
+        ) : undefined
       }
       leftSection={
         <Icon
@@ -308,15 +327,22 @@ export const InstanceEntry: FC<InstanceEntryProps> = (props) => {
           {entries.map((item) => (
             <EntryRow
               key={`${item.port ?? 0}-${item.entry ?? ''}`}
-              portLabel={t('challenge.content.instance.entry.port', { port: item.port ?? '-' })}
+              port={item.port}
               entry={item.entry ?? ''}
               isPreview={isPreview}
               label={label}
+              multiPort
+              tunnelLabel={
+                label
+                  ? `${label} · ${t('challenge.content.instance.entry.port', { port: item.port ?? '-' })}`
+                  : undefined
+              }
             />
           ))}
         </Stack>
       ) : (
         <EntryRow
+          port={entries[0]?.port}
           entry={instanceEntry}
           isPreview={isPreview}
           label={label}

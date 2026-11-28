@@ -81,7 +81,8 @@
           "proxy": "WebSocket proxy mode has been enabled."
         },
         "label": "Instance Info",
-        "port": "Instance entry (port {{port}})"
+        "port": "Instance entry (port {{port}})",
+        "port_hint": "This entry maps to challenge port {{port}}. WSRX allocates a separate local port for it — use the address shown above."
       },
       "no_container": {
         "message": "This challenge requires creating an instance",
