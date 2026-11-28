@@ -47,13 +47,23 @@ FlaskPIN 使用补丁镜像（`tools/challenge-ai-patch/xj-pypin`），已推送
 - `tools/challenge-ai-patch/README.zh-CN.md`：题目镜像补丁说明。
 
 ## 2026-11-28 更新
-
 - 监控界面改版：主页只保留队伍风险总览（客户端画像），点击队伍行下钻到该队事件详情（筛选、分页、人工复核）；前端 SignalR 实时刷新保留。
 - 后端新增 `GET /api/games/{gameId}/ai-risk/profiles` 队伍画像接口，实体/接口层与线上 r4 镜像行为对齐。
 - 证据类型扩展为 10 种，新增迁移 `20261115120000_AlterAiRiskEvidenceTypes`、`20261115193000_AddScriptedClientEvidenceType`（迁移 ID 与线上库迁移历史一致，接生产库不会重复建约束）。
 - 附件上传大小：Kestrel 默认 30,000,000 字节，超过时 `/api/assets` 返回 400 `Request body too large`，浏览器表现为 network error；当前线上已配置 `GZCTF_Kestrel__Limits__MaxRequestBodySize=268435456`（256MB），修改后重启容器生效。
 - 源码上传至 GitHub `LSP1025923/gzctf-ai-challenge`（public，默认分支 `main`，单次快照提交）。完整 Git 历史保留在本地仓库 `ai-challenge` 分支（因代理对大 pack 截断，未能推送完整历史）。
 - 已知差异：线上 r4 镜像中的 `AiChallengeScriptedClientTracker`、增强版 `AiChallengeTrafficInspector`（TLS/SSH 指纹、侦察探测、探针命中、脚本化客户端等信号生产端）未包含在仓库快照内；仓库已对齐监控展示所需的枚举、模型、接口与迁移，构建出的平台可正常展示全部证据类型。
+
+## 动态容器多端口支持（2026-11-28）
+
+- 平台原本每个动态容器只能暴露一个端口（`Challenge.ExposePort`），现已支持多端口：
+  - 数据模型：新增 `Challenge.ExposePorts`（附加端口）与 `Container.PortMappings`（实际发布结果），迁移 `AddMultiPortSupport`；
+  - Docker：多端口同时发布，各自映射随机宿主端口；Kubernetes：多 containerPort / ServicePort（`primary`、`port-{port}`）；
+  - 代理：新增 `/api/proxy/{id}/{port}` 与 `/api/proxy/noinst/{id}/{port}`，并**只允许题目声明过的端口**，防止借代理访问未声明端口；
+  - 管理端：题目编辑页新增「附加端口」输入框（逗号分隔）；
+  - 选手端：实例入口按端口渲染多个输入框，每个端口独立注册 WSRX 隧道。
+- 已本地验证：两端口镜像创建容器后 `entries` 返回两条、两个宿主端口分别返回各自服务、数据库 `PortMappings` 正确落库。
+- 详细说明见 `docs/MULTIPORT.zh-CN.md`。
 
 ## 已知边界
 

@@ -180,7 +180,8 @@ public class GameInstanceRepository(
             EnableTrafficCapture = challenge.EnableTrafficCapture && game.IsActive,
             ExposedPort = challenge.ExposePort ??
                           throw new ArgumentException(
-                              localizer[nameof(Resources.Program.InstanceRepository_InvalidPort)])
+                              localizer[nameof(Resources.Program.InstanceRepository_InvalidPort)]),
+            ExposedPorts = challenge.ExposePorts ?? []
         }, token);
 
         if (container is null)

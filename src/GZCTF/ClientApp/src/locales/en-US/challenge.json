@@ -80,7 +80,8 @@
           "anchor": "Get proxy client",
           "proxy": "WebSocket proxy mode has been enabled."
         },
-        "label": "Instance Info"
+        "label": "Instance Info",
+        "port": "Instance entry (port {{port}})"
       },
       "no_container": {
         "message": "This challenge requires creating an instance",

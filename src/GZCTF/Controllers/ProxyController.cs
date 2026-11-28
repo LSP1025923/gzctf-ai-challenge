@@ -1,4 +1,4 @@
-﻿using System.Buffers;
+using System.Buffers;
 using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Sockets;
@@ -58,14 +58,17 @@ public class ProxyController(
     /// Proxy TCP over websocket
     /// </summary>
     /// <param name="id">Container ID</param>
+    /// <param name="port">Optional container port for multi-port challenges</param>
     /// <param name="token"></param>
     /// <returns></returns>
     [Route("{id:guid}")]
+    [Route("{id:guid}/{port:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status418ImATeapot)]
-    public async Task<IActionResult> ProxyForInstance(Guid id, CancellationToken token = default)
+    public async Task<IActionResult> ProxyForInstance(Guid id, int? port = null,
+        CancellationToken token = default)
     {
         if (!_enablePlatformProxy)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Proxy_TcpDisabled)]));
@@ -86,6 +89,14 @@ public class ProxyController(
         var container = await containerRepository.GetContainerWithInstanceById(id, token);
 
         if (container is null || !container.IsProxy)
+            return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Container_NotFound)],
+                StatusCodes.Status404NotFound));
+
+        // Only ports declared by the challenge may be proxied, otherwise a player could reach
+        // arbitrary container ports through the platform proxy.
+        var targetPort = port ?? container.Port;
+
+        if (port is not null && !IsAllowedPort(container, port.Value))
             return NotFound(new RequestResponse(localizer[nameof(Resources.Program.Container_NotFound)],
                 StatusCodes.Status404NotFound));
 
@@ -115,7 +126,7 @@ public class ProxyController(
         var clientPort = writer?.Sequence ?? realRemotePort;
 
         IPEndPoint client = new(clientIp, clientPort);
-        IPEndPoint target = new(ipAddress, container.Port);
+        IPEndPoint target = new(ipAddress, targetPort);
 
         AiChallengeTrafficInspector? inspector = null;
         if (challengeTrap.Enabled && container.GameInstance is { } instance)
@@ -137,15 +148,18 @@ public class ProxyController(
     /// Proxy TCP over websocket for admins
     /// </summary>
     /// <param name="id">Test container ID</param>
+    /// <param name="port">Optional container port for multi-port challenges</param>
     /// <param name="token"></param>
     /// <returns></returns>
     [Route("NoInst/{id:guid}")]
+    [Route("NoInst/{id:guid}/{port:int}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status404NotFound)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(RequestResponse), StatusCodes.Status418ImATeapot)]
     [SuppressMessage("ReSharper", "RouteTemplates.ParameterTypeCanBeMadeStricter")]
-    public async Task<IActionResult> ProxyForNoInstance(Guid id, CancellationToken token = default)
+    public async Task<IActionResult> ProxyForNoInstance(Guid id, int? port = null,
+        CancellationToken token = default)
     {
         if (!_enablePlatformProxy)
             return BadRequest(new RequestResponse(localizer[nameof(Resources.Program.Proxy_TcpDisabled)]));
@@ -172,9 +186,29 @@ public class ProxyController(
         var clientPort = HttpContext.Connection.RemotePort;
 
         IPEndPoint client = new(clientIp, clientPort);
-        IPEndPoint target = new(ipAddress, container.Port);
+        IPEndPoint target = new(ipAddress, port ?? container.Port);
 
         return await DoContainerProxy(id, client, target, null, null, client.Port, token);
+    }
+
+    /// <summary>
+    /// Checks whether <paramref name="port"/> is a port declared by the challenge behind the container.
+    /// </summary>
+    private static bool IsAllowedPort(Models.Data.Container container, int port)
+    {
+        if (port is < 1 or > 65535)
+            return false;
+
+        if (container.PortMappings is { Count: > 0 } mappings)
+            return mappings.Any(m => m.Port == port);
+
+        var challenge = container.GameInstance?.Challenge;
+
+        if (challenge is null)
+            return container.Port == port;
+
+        return (challenge.ExposePort is null || challenge.ExposePort == port)
+               || (challenge.ExposePorts?.Contains(port) ?? false);
     }
 
     private async Task<IActionResult> DoContainerProxy(Guid id, IPEndPoint client, IPEndPoint target,

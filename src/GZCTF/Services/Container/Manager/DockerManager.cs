@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: LicenseRef-GZCTF-Restricted
+// SPDX-License-Identifier: LicenseRef-GZCTF-Restricted
 // Copyright (C) 2022-2025 GZTimeWalker
 // Restricted Component - NOT under AGPLv3.
 // See licenses/LicenseRef-GZCTF-Restricted.txt
@@ -102,18 +102,19 @@ public class DockerManager : IContainerManager
 
         if (_meta.ExposePort)
         {
+            var ports = config.EffectiveExposedPorts;
+
             parameters.HostConfig ??= new();
-            parameters.ExposedPorts = new Dictionary<string, EmptyStruct> { [config.ExposedPort.ToString()] = new() };
-            parameters.HostConfig.PortBindings = new Dictionary<string, IList<PortBinding>>
-            {
+            parameters.ExposedPorts = ports.ToDictionary(p => p.ToString(), _ => new EmptyStruct());
+            parameters.HostConfig.PortBindings = ports.ToDictionary(
+                p => p.ToString(),
                 // let docker choose a random port, do not use "PublishAllPorts" option
                 // reference: https://github.com/moby/moby/blob/master/daemon/libnetwork/portallocator/portallocator.go#L135
                 // function: RequestPortsInRange
                 // comment:
                 //     If portStart and portEnd are 0 it returns
                 //     the first free port in the default ephemeral range.
-                [config.ExposedPort.ToString()] = [new PortBinding { HostPort = "0" }]
-            };
+                _ => (IList<PortBinding>)[new PortBinding { HostPort = "0" }]);
         }
 
         var containerRes = await CreateContainerWithRetryAsync(parameters, token);
@@ -172,32 +173,40 @@ public class DockerManager : IContainerManager
         if (!_meta.ExposePort)
             return container;
 
-        var bindings = GetPublishedPortBindings(networkSettings?.Ports, config.ExposedPort);
-
-        if (bindings is [])
-        {
-            _logger.SystemLog(
-                StaticLocalizer[
-                    nameof(Resources.Program.ContainerManager_ContainerCreationFailed),
-                    imageName],
-                TaskStatus.Failed, LogLevel.Warning);
-
-            await DestroyContainerAsync(container, token);
-            return null;
-        }
-
-        var port = bindings.First().HostPort;
-
-        if (int.TryParse(port, out var numPort))
-            container.PublicPort = numPort;
-        else
-            _logger.SystemLog(
-                StaticLocalizer[nameof(Resources.Program.ContainerManager_PortParsingFailed), port],
-                TaskStatus.Failed,
-                LogLevel.Warning);
-
         if (!string.IsNullOrEmpty(_meta.PublicEntry))
             container.PublicIP = _meta.PublicEntry;
+
+        var mappings = new List<ContainerPortMapping>(config.EffectiveExposedPorts.Count);
+
+        foreach (var exposedPort in config.EffectiveExposedPorts)
+        {
+            var bindings = GetPublishedPortBindings(networkSettings?.Ports, exposedPort);
+
+            if (bindings is [])
+            {
+                _logger.SystemLog(
+                    StaticLocalizer[
+                        nameof(Resources.Program.ContainerManager_ContainerCreationFailed),
+                        imageName],
+                    TaskStatus.Failed, LogLevel.Warning);
+
+                await DestroyContainerAsync(container, token);
+                return null;
+            }
+
+            var port = bindings.First().HostPort;
+
+            if (int.TryParse(port, out var numPort))
+                mappings.Add(new ContainerPortMapping { Port = exposedPort, PublicPort = numPort });
+            else
+                _logger.SystemLog(
+                    StaticLocalizer[nameof(Resources.Program.ContainerManager_PortParsingFailed), port],
+                    TaskStatus.Failed,
+                    LogLevel.Warning);
+        }
+
+        container.PortMappings = mappings.Count > 0 ? mappings : null;
+        container.PublicPort = mappings.FirstOrDefault()?.PublicPort;
 
         return container;
     }

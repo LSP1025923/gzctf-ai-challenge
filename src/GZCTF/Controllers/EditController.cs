@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Net.Mime;
 using GZCTF.Extensions;
 using GZCTF.Middlewares;
@@ -787,6 +787,7 @@ public class EditController(
                 StorageLimit = challenge.StorageLimit ?? 256,
                 NetworkMode = challenge.NetworkMode ?? NetworkMode.Open,
                 ExposedPort = challenge.ExposePort.Value,
+                ExposedPorts = challenge.ExposePorts ?? []
             }, token);
 
         if (container is null)

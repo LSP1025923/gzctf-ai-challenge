@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using GZCTF.Extensions;
 
 namespace GZCTF.Models.Request.Edit;
@@ -86,9 +86,14 @@ public class ChallengeUpdateModel
     public int? StorageLimit { get; set; }
 
     /// <summary>
-    /// Container exposed port
+    /// Container exposed port (primary port)
     /// </summary>
     public int? ExposePort { get; set; }
+
+    /// <summary>
+    /// Additional container exposed ports for multi-port challenges
+    /// </summary>
+    public List<int>? ExposePorts { get; set; }
 
     /// <summary>
     /// Container network mode

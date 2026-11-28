@@ -81,9 +81,15 @@ public class Challenge
     public int? CPUCount { get; set; } = 1;
 
     /// <summary>
-    /// Container exposed port
+    /// Container exposed port (primary port)
     /// </summary>
     public int? ExposePort { get; set; } = 80;
+
+    /// <summary>
+    /// Additional container exposed ports for multi-port challenges.
+    /// When set, the container publishes the primary port plus these ports.
+    /// </summary>
+    public List<int>? ExposePorts { get; set; }
 
     /// <summary>
     /// Container network mode

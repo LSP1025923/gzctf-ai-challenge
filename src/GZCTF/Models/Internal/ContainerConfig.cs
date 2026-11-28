@@ -1,4 +1,6 @@
-﻿namespace GZCTF.Models.Internal;
+using System.Text.Json.Serialization;
+
+namespace GZCTF.Models.Internal;
 
 public class ContainerConfig
 {
@@ -28,9 +30,24 @@ public class ContainerConfig
     public Guid UserId { get; set; }
 
     /// <summary>
-    /// Port to be exposed by the container
+    /// Port to be exposed by the container (primary port)
     /// </summary>
     public int ExposedPort { get; set; }
+
+    /// <summary>
+    /// All container ports to publish. The primary <see cref="ExposedPort"/> is always included
+    /// and is placed first so existing single-port behaviour is preserved.
+    /// </summary>
+    public List<int> ExposedPorts { get; set; } = [];
+
+    /// <summary>
+    /// Deduplicated port list: primary port first, then additional ports in configuration order.
+    /// </summary>
+    [JsonIgnore]
+    public IReadOnlyList<int> EffectiveExposedPorts =>
+        ExposedPorts.Count == 0
+            ? [ExposedPort]
+            : new[] { ExposedPort }.Concat(ExposedPorts).Where(p => p is > 0 and <= 65535).Distinct().ToArray();
 
     /// <summary>
     /// Flag text

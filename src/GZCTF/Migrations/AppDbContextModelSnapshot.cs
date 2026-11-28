@@ -296,6 +296,9 @@ namespace GZCTF.Migrations
                     b.Property<int>("Port")
                         .HasColumnType("integer");
 
+                    b.Property<string>("PortMappings")
+                        .HasColumnType("text");
+
                     b.Property<string>("PublicIP")
                         .HasColumnType("text");
 
@@ -408,6 +411,9 @@ namespace GZCTF.Migrations
 
                     b.Property<int?>("ExposePort")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ExposePorts")
+                        .HasColumnType("text");
 
                     b.Property<string>("FileName")
                         .HasColumnType("text");
@@ -699,6 +705,9 @@ namespace GZCTF.Migrations
 
                     b.Property<int?>("ExposePort")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ExposePorts")
+                        .HasColumnType("text");
 
                     b.Property<string>("FileName")
                         .HasColumnType("text");

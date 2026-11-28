@@ -1,4 +1,4 @@
-﻿using GZCTF.Models.Request.Shared;
+using GZCTF.Models.Request.Shared;
 
 namespace GZCTF.Models.Request.Game;
 
@@ -79,6 +79,7 @@ public class ChallengeDetailModel
             Context = new()
             {
                 InstanceEntry = gameInstance.Container?.Entry,
+                InstanceEntries = gameInstance.Container?.Entries,
                 CloseTime = gameInstance.Container?.ExpectStopAt,
                 Url = gameInstance.AttachmentUrl,
                 FileSize = gameInstance.Attachment?.FileSize

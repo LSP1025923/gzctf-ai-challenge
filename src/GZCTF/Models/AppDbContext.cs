@@ -80,6 +80,12 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) :
             value => JsonSerializer.Deserialize<List<string>>(value, JsonOptions) ?? new());
         var listComparer = GetEnumerableComparer<List<string>, string>();
 
+        var intListConverter = GetJsonConverter<List<int>>();
+        var intListComparer = GetEnumerableComparer<List<int>, int>();
+
+        var portMappingConverter = GetJsonConverter<List<ContainerPortMapping>>();
+        var portMappingComparer = GetEnumerableComparer<List<ContainerPortMapping>, ContainerPortMapping>();
+
         builder.Entity<UserInfo>(entity =>
         {
             entity.Property(e => e.Role)
@@ -242,6 +248,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) :
 
         builder.Entity<Container>(entity =>
         {
+            entity.Property(e => e.PortMappings)
+                .HasConversion(portMappingConverter)
+                .Metadata
+                .SetValueComparer(portMappingComparer);
+
             entity.HasOne(e => e.GameInstance)
                 .WithOne(e => e.Container)
                 .HasForeignKey<GameInstance>(e => e.ContainerId)
@@ -259,6 +270,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) :
                 .HasConversion(listConverter)
                 .Metadata
                 .SetValueComparer(listComparer);
+
+            entity.Property(e => e.ExposePorts)
+                .HasConversion(intListConverter)
+                .Metadata
+                .SetValueComparer(intListComparer);
 
             entity.Property(e => e.NetworkMode)
                 .HasConversion<byte>()
@@ -310,6 +326,11 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) :
                 .HasConversion(listConverter)
                 .Metadata
                 .SetValueComparer(listComparer);
+
+            entity.Property(e => e.ExposePorts)
+                .HasConversion(intListConverter)
+                .Metadata
+                .SetValueComparer(intListComparer);
 
             entity.Property(e => e.NetworkMode)
                 .HasConversion<byte>()

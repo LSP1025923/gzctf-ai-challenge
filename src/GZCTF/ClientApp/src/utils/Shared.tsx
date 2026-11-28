@@ -561,7 +561,10 @@ export const TaskStatusColorMap = new Map<TaskStatus | null, string>([
 export const getProxyUrl = (guid: string, isPreview: boolean = false) => {
   const protocol = window.location.protocol.replace('http', 'ws')
   const api = isPreview ? 'api/proxy/noinst' : 'api/proxy'
-  return `${protocol}//${window.location.host}/${api}/${guid}`
+  // Multi-port proxy entries are encoded as `${guid}:${port}` by the backend.
+  const [containerId, port] = guid.split(':')
+  const suffix = port ? `/${port}` : ''
+  return `${protocol}//${window.location.host}/${api}/${containerId}${suffix}`
 }
 
 export const HunamizeSize = (size: number) => {

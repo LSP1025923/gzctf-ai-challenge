@@ -62,6 +62,7 @@ export const GameChallengeModal: FC<GameChallengeModalProps> = (props) => {
           ...challenge?.context,
           closeTime: res.data.expectStopAt,
           instanceEntry: res.data.entry,
+          instanceEntries: res.data.entries,
         },
       })
       showNotification({
@@ -90,6 +91,7 @@ export const GameChallengeModal: FC<GameChallengeModalProps> = (props) => {
           ...challenge?.context,
           closeTime: null,
           instanceEntry: null,
+          instanceEntries: null,
         },
       })
       showNotification({

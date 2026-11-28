@@ -80,7 +80,8 @@
           "anchor": "获取客户端",
           "proxy": "平台已启用 tcp over ws 代理模式。"
         },
-        "label": "实例入口"
+        "label": "实例入口",
+        "port": "实例入口（端口 {{port}}）"
       },
       "no_container": {
         "message": "本题为容器题目，解题需开启容器实例",

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using GZCTF.Models.Request.Game;
 
 namespace GZCTF.Models.Request.Edit;
@@ -106,9 +106,14 @@ public class ChallengeEditDetailModel
     public int? StorageLimit { get; set; } = 256;
 
     /// <summary>
-    /// Container exposed port
+    /// Container exposed port (primary port)
     /// </summary>
     public int? ExposePort { get; set; } = 80;
+
+    /// <summary>
+    /// Additional container exposed ports for multi-port challenges
+    /// </summary>
+    public List<int>? ExposePorts { get; set; }
 
     /// <summary>
     /// Container network mode
@@ -171,6 +176,7 @@ public class ChallengeEditDetailModel
             CPUCount = chal.CPUCount,
             StorageLimit = chal.StorageLimit,
             ExposePort = chal.ExposePort,
+            ExposePorts = chal.ExposePorts,
             NetworkMode = chal.NetworkMode,
             EnableTrafficCapture = chal.EnableTrafficCapture,
             DisableBloodBonus = chal.DisableBloodBonus,

@@ -69,6 +69,7 @@ public class ExerciseDetailModel
             Context = new()
             {
                 InstanceEntry = instance.Container?.Entry,
+                InstanceEntries = instance.Container?.Entries,
                 CloseTime = instance.Container?.ExpectStopAt,
                 Url = instance.AttachmentUrl,
                 FileSize = instance.Attachment?.FileSize

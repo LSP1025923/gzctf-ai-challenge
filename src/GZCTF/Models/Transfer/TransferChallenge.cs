@@ -261,10 +261,15 @@ public class ContainerSection
     public int StorageLimit { get; set; } = 256;
 
     /// <summary>
-    /// Exposed port
+    /// Exposed port (primary port)
     /// </summary>
     [Range(1, 65535, ErrorMessage = "Exposed port must be 1-65535")]
     public int ExposePort { get; set; } = 80;
+
+    /// <summary>
+    /// Additional exposed ports for multi-port challenges (null = single port)
+    /// </summary>
+    public List<int>? ExposePorts { get; set; }
 
     /// <summary>
     /// Container network mode

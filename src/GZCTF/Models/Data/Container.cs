@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -70,10 +70,16 @@ public class Container
     public string IP { get; set; } = string.Empty;
 
     /// <summary>
-    /// Local port
+    /// Local port (primary port)
     /// </summary>
     [Required]
     public int Port { get; set; }
+
+    /// <summary>
+    /// Published port mappings for all exposed ports (multi-port challenges).
+    /// Null or empty means the container only exposes the primary <see cref="Port"/>.
+    /// </summary>
+    public List<ContainerPortMapping>? PortMappings { get; set; }
 
     /// <summary>
     /// Public IP
@@ -86,10 +92,34 @@ public class Container
     public int? PublicPort { get; set; }
 
     /// <summary>
-    /// Container instance access method
+    /// Container instance access method (primary port)
     /// </summary>
     [NotMapped]
     public string Entry => IsProxy ? Id.ToString() : $"{PublicIP ?? IP}:{PublicPort ?? Port}";
+
+    /// <summary>
+    /// Access entries for every published port. The primary port is always first.
+    /// </summary>
+    [NotMapped]
+    public List<ContainerPortEntry> Entries
+    {
+        get
+        {
+            var mappings = PortMappings is { Count: > 0 }
+                ? PortMappings
+                : [new ContainerPortMapping { Port = Port, PublicPort = PublicPort }];
+
+            var multiPort = mappings.Count > 1;
+
+            return mappings
+                .Select(mapping => new ContainerPortEntry(
+                    mapping.Port,
+                    IsProxy
+                        ? multiPort ? $"{Id}:{mapping.Port}" : Id.ToString()
+                        : $"{PublicIP ?? IP}:{mapping.PublicPort ?? mapping.Port}"))
+                .ToList();
+        }
+    }
 
     /// <summary>
     /// Whether traffic capture is enabled
@@ -180,3 +210,27 @@ internal record ExerciseMetadata(
     Guid UserId,
     string ContainerId,
     string? Flag);
+
+/// <summary>
+/// Published port mapping of a container: container port and its public port.
+/// </summary>
+public class ContainerPortMapping
+{
+    /// <summary>
+    /// Port exposed by the challenge container
+    /// </summary>
+    public int Port { get; set; }
+
+    /// <summary>
+    /// Public port (host port for Docker, NodePort for Kubernetes).
+    /// Null when the container is accessed through the platform proxy.
+    /// </summary>
+    public int? PublicPort { get; set; }
+}
+
+/// <summary>
+/// User-facing access entry for one container port.
+/// </summary>
+/// <param name="Port">Container port</param>
+/// <param name="Entry">Access entry string</param>
+public record ContainerPortEntry(int Port, string Entry);

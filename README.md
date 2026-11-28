@@ -26,9 +26,10 @@ GZ::CTF is an open source CTF platform based on ASP.NET Core.
 > - **Canary flag loop**: after agent self-identification the challenge flag is replaced with a deterministic canary variant; submitting it raises a high-confidence `CanaryFlag` event;
 > - **Egress metadata collection**: a privacy-minimized Squid collector reports AI service domain metadata only (no bodies, URLs or prompts);
 > - **Monitoring UI**: the overview page aggregates per-team client risk profiles (strong evidence, pending reviews, evidence mix, total score); clicking a team drills down into that team's events with manual review;
-> - **Evidence types**: 10 types in total (4 strong + 6 weak fingerprint/probe signals).
+> - **Evidence types**: 10 types in total (4 strong + 6 weak fingerprint/probe signals);
+> - **Multi-port dynamic containers**: one container can publish several TCP ports; the proxy (PlatformProxy/WSRX) forwards per port and players see one entry per port.
 >
-> See [docs/AI_RISK_MONITORING.zh-CN.md](./docs/AI_RISK_MONITORING.zh-CN.md) for deployment/configuration/acceptance and [docs/DELIVERY_NOTES.zh-CN.md](./docs/DELIVERY_NOTES.zh-CN.md) for delivery notes.
+> See [docs/AI_RISK_MONITORING.zh-CN.md](./docs/AI_RISK_MONITORING.zh-CN.md) for deployment/configuration/acceptance, [docs/MULTIPORT.zh-CN.md](./docs/MULTIPORT.zh-CN.md) for multi-port support and [docs/DELIVERY_NOTES.zh-CN.md](./docs/DELIVERY_NOTES.zh-CN.md) for delivery notes.
 
 > [!IMPORTANT]
 >

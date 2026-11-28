@@ -1225,6 +1225,8 @@ export interface ChallengeEditDetailModel {
    * @format int32
    */
   exposePort?: number | null;
+  /** Additional container exposed ports for multi-port challenges */
+  exposePorts?: number[] | null;
   /** Container network mode */
   networkMode?: NetworkMode | null;
   /** Whether to record traffic */
@@ -1274,6 +1276,13 @@ export interface Attachment {
   fileSize?: number | null;
 }
 
+export interface ContainerPortEntry {
+  /** Container port */
+  port?: number;
+  /** Access entry string */
+  entry?: string;
+}
+
 export interface ContainerInfoModel {
   /** Container status */
   status?: ContainerStatus;
@@ -1287,8 +1296,10 @@ export interface ContainerInfoModel {
    * @format uint64
    */
   expectStopAt?: number;
-  /** Challenge entry point */
+  /** Challenge entry point (primary port) */
   entry?: string;
+  /** All challenge entry points, primary port first */
+  entries?: ContainerPortEntry[] | null;
 }
 
 /** Flag information (Edit) */
@@ -1406,6 +1417,8 @@ export interface ChallengeUpdateModel {
    * @format int32
    */
   exposePort?: number | null;
+  /** Additional container exposed ports for multi-port challenges */
+  exposePorts?: number[] | null;
   /** Container network mode */
   networkMode?: NetworkMode | null;
   /** Is traffic capture enabled (disabled by default) */
@@ -2068,8 +2081,10 @@ export interface ClientFlagContext {
    * @format uint64
    */
   closeTime?: number | null;
-  /** Connection method of the challenge instance */
+  /** Connection method of the challenge instance (primary port) */
   instanceEntry?: string | null;
+  /** Connection entries for multi-port challenges */
+  instanceEntries?: ContainerPortEntry[] | null;
   /** Attachment URL */
   url?: string | null;
   /**

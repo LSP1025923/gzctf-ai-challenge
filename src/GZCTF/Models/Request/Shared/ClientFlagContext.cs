@@ -8,9 +8,15 @@ public class ClientFlagContext
     public DateTimeOffset? CloseTime { get; set; }
 
     /// <summary>
-    /// Connection method of the challenge instance
+    /// Connection method of the challenge instance (primary port)
     /// </summary>
     public string? InstanceEntry { get; set; }
+
+    /// <summary>
+    /// Connection entries of the challenge instance for multi-port challenges.
+    /// When empty or a single item, clients only need <see cref="InstanceEntry"/>.
+    /// </summary>
+    public List<ContainerPortEntry>? InstanceEntries { get; set; }
 
     /// <summary>
     /// Attachment URL

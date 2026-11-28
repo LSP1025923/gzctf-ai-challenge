@@ -493,6 +493,21 @@ const GameChallengeEdit: FC = () => {
                     setChallengeInfo({ ...challengeInfo, exposePort: number })
                   }}
                 />
+                <TextInput
+                  label={t('admin.content.games.challenges.service_port.additional')}
+                  description={t('admin.content.games.challenges.service_port.additional_description')}
+                  placeholder="8080, 9000"
+                  miw="12rem"
+                  disabled={disabled}
+                  value={(challengeInfo.exposePorts ?? []).join(', ')}
+                  onChange={(e) => {
+                    const ports = e.target.value
+                      .split(/[,;\s]+/)
+                      .map((item) => Number.parseInt(item, 10))
+                      .filter((port) => !Number.isNaN(port) && port > 0 && port <= 65535)
+                    setChallengeInfo({ ...challengeInfo, exposePorts: [...new Set(ports)] })
+                  }}
+                />
                 <Button
                   miw="8rem"
                   color={challenge?.testContainer ? 'orange' : 'green'}
@@ -513,6 +528,7 @@ const GameChallengeEdit: FC = () => {
                 context={{
                   closeTime: challenge?.testContainer?.expectStopAt,
                   instanceEntry: challenge?.testContainer?.entry,
+                  instanceEntries: challenge?.testContainer?.entries,
                 }}
               />
             </Grid.Col>

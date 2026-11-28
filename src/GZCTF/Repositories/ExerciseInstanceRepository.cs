@@ -165,7 +165,8 @@ public class ExerciseInstanceRepository(
             StorageLimit = instance.Exercise.StorageLimit ?? 256,
             NetworkMode = instance.Exercise.NetworkMode ?? NetworkMode.Open,
             EnableTrafficCapture = false,
-            ExposedPort = instance.Exercise.ExposePort.Value
+            ExposedPort = instance.Exercise.ExposePort.Value,
+            ExposedPorts = instance.Exercise.ExposePorts ?? []
         }, token);
 
         if (container is null)

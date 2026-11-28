@@ -96,7 +96,13 @@ public class KubernetesManager : IContainerManager
                         Image = config.Image,
                         ImagePullPolicy = "Always",
                         Env = envs,
-                        Ports = [new V1ContainerPort { ContainerPort = config.ExposedPort }],
+                        Ports = config.EffectiveExposedPorts
+                            .Select((port, index) => new V1ContainerPort
+                            {
+                                ContainerPort = port,
+                                Name = index == 0 ? "primary" : $"port-{port}"
+                            })
+                            .ToList(),
                         Resources = new V1ResourceRequirements
                         {
                             Limits = new Dictionary<string, ResourceQuantity>
@@ -156,7 +162,14 @@ public class KubernetesManager : IContainerManager
             Spec = new V1ServiceSpec
             {
                 Type = _meta.ExposePort ? "NodePort" : "ClusterIP",
-                Ports = [new V1ServicePort { Port = config.ExposedPort, TargetPort = config.ExposedPort }],
+                Ports = config.EffectiveExposedPorts
+                    .Select((port, index) => new V1ServicePort
+                    {
+                        Port = port,
+                        TargetPort = port,
+                        Name = index == 0 ? "primary" : $"port-{port}"
+                    })
+                    .ToList(),
                 Selector = new Dictionary<string, string> { ["gzctf.gzti.me/ResourceId"] = name }
             }
         };
@@ -213,7 +226,26 @@ public class KubernetesManager : IContainerManager
             return container;
 
         container.PublicIP = _meta.PublicEntry;
-        container.PublicPort = service.Spec.Ports[0].NodePort;
+
+        var servicePorts = service.Spec.Ports ?? [];
+        var mappings = new List<ContainerPortMapping>(servicePorts.Count);
+
+        for (var index = 0; index < servicePorts.Count; index++)
+        {
+            var servicePort = servicePorts[index];
+            var containerPort = index < config.EffectiveExposedPorts.Count
+                ? config.EffectiveExposedPorts[index]
+                : servicePort.Port;
+
+            mappings.Add(new ContainerPortMapping
+            {
+                Port = containerPort,
+                PublicPort = servicePort.NodePort
+            });
+        }
+
+        container.PortMappings = mappings.Count > 0 ? mappings : null;
+        container.PublicPort = servicePorts.Count > 0 ? servicePorts[0].NodePort : null;
 
         return container;
     }

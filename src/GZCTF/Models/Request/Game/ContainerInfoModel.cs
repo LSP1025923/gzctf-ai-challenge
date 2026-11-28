@@ -1,4 +1,4 @@
-﻿namespace GZCTF.Models.Request.Game;
+namespace GZCTF.Models.Request.Game;
 
 public class ContainerInfoModel
 {
@@ -18,9 +18,14 @@ public class ContainerInfoModel
     public DateTimeOffset ExpectStopAt { get; set; } = DateTimeOffset.UtcNow + TimeSpan.FromHours(2);
 
     /// <summary>
-    /// Challenge entry point
+    /// Challenge entry point (primary port)
     /// </summary>
     public string Entry { get; set; } = string.Empty;
+
+    /// <summary>
+    /// All challenge entry points, ordered with the primary port first.
+    /// </summary>
+    public List<ContainerPortEntry> Entries { get; set; } = [];
 
     internal static ContainerInfoModel FromContainer(Container container) =>
         new()
@@ -28,6 +33,7 @@ public class ContainerInfoModel
             Status = container.Status,
             StartedAt = container.StartedAt,
             ExpectStopAt = container.ExpectStopAt,
-            Entry = container.Entry
+            Entry = container.Entry,
+            Entries = container.Entries
         };
 }

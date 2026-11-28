@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using GZCTF.Models.Internal;
@@ -20,6 +20,10 @@ namespace GZCTF.Utils;
 [JsonSerializable(typeof(TaskStatus))]
 [JsonSerializable(typeof(AnswerResult))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(List<int>))]
+[JsonSerializable(typeof(List<ContainerPortMapping>))]
+[JsonSerializable(typeof(List<ContainerPortEntry>))]
+[JsonSerializable(typeof(ContainerPortEntry[]))]
 [JsonSerializable(typeof(HashSet<string>))]
 [JsonSerializable(typeof(DockerRegistryOptions))]
 [JsonSerializable(typeof(GameMetadata))]

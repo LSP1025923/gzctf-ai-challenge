@@ -118,6 +118,7 @@ public static class TransferExtensions
                     CpuCount = challenge.CPUCount ?? 1,
                     StorageLimit = challenge.StorageLimit ?? 256,
                     ExposePort = challenge.ExposePort ?? 80,
+                    ExposePorts = challenge.ExposePorts,
                     FileName = challenge.FileName,
                     NetworkMode = challenge.NetworkMode ?? NetworkMode.Open
                 };
@@ -275,6 +276,7 @@ public static class TransferExtensions
             challenge.CPUCount = transfer.Container.CpuCount;
             challenge.StorageLimit = transfer.Container.StorageLimit;
             challenge.ExposePort = transfer.Container.ExposePort;
+            challenge.ExposePorts = transfer.Container.ExposePorts;
             challenge.FileName = transfer.Container.FileName;
             challenge.NetworkMode = transfer.Container.NetworkMode;
 

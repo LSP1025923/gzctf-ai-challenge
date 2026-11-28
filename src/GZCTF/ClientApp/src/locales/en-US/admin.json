@@ -166,6 +166,8 @@
         },
         "score": "Score",
         "service_port": {
+          "additional": "Additional Ports",
+          "additional_description": "Extra ports for multi-port challenges, comma separated. Leave empty to expose only the service port.",
           "description": "Port of container services",
           "label": "Service Port"
         },

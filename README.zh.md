@@ -26,9 +26,10 @@ GZ::CTF 是一个基于 ASP.NET Core 的开源 CTF 平台。
 > - **金丝雀闭环**：Agent 自报后改写容器 flag，提交标记 flag 可生成高置信 `CanaryFlag` 事件；
 > - **出口元数据采集**：隐私最小化的 Squid 采集器上报 AI 服务域名元数据，不采集正文/URL/提示词；
 > - **监控界面**：主页按队伍汇总客户端风险画像（强证据、待复核、证据分布、累计风险分），点击队伍下钻到该队事件详情并支持人工复核；
-> - **证据类型**：共 10 种（4 种强证据 + 6 种指纹/探测类弱信号）。
+> - **证据类型**：共 10 种（4 种强证据 + 6 种指纹/探测类弱信号）；
+> - **动态容器多端口**：一个容器可同时发布多个 TCP 端口，代理（PlatformProxy/WSRX）按端口转发，选手端按端口分别展示入口。
 >
-> 部署、配置与验收见 [docs/AI_RISK_MONITORING.zh-CN.md](./docs/AI_RISK_MONITORING.zh-CN.md)，版本与交付信息见 [docs/DELIVERY_NOTES.zh-CN.md](./docs/DELIVERY_NOTES.zh-CN.md)。
+> 部署、配置与验收见 [docs/AI_RISK_MONITORING.zh-CN.md](./docs/AI_RISK_MONITORING.zh-CN.md)，多端口说明见 [docs/MULTIPORT.zh-CN.md](./docs/MULTIPORT.zh-CN.md)，版本与交付信息见 [docs/DELIVERY_NOTES.zh-CN.md](./docs/DELIVERY_NOTES.zh-CN.md)。
 
 > [!IMPORTANT]
 >
