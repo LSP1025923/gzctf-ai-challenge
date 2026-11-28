@@ -1,0 +1,50 @@
+{
+  "baseUrl": "http://gzctf:8080",
+  "collectorId": "remote-proxy-01",
+  "logPath": "/var/log/squid/ai-connect.log",
+  "statePath": "/var/lib/gzctf-ai/state.db",
+  "allowInsecureHttp": true,
+  "startAtEnd": true,
+  "providerDomains": [
+    "chatgpt.com",
+    "openai.com",
+    "claude.ai",
+    "anthropic.com",
+    "gemini.google.com",
+    "deepseek.com",
+    "kimi.com",
+    "moonshot.cn",
+    "qwen.ai",
+    "chatglm.cn",
+    "perplexity.ai",
+    "copilot.microsoft.com",
+    "generativelanguage.googleapis.com",
+    "api.zhipuai.cn",
+    "dashscope.aliyuncs.com",
+    "ark.cn-beijing.volces.com",
+    "spark-api.xf-yun.com",
+    "groq.com",
+    "x.ai",
+    "mistral.ai",
+    "api.baichuan-ai.com",
+    "api.minimaxi.com",
+    "openrouter.ai",
+    "api.siliconflow.cn"
+  ],
+  "batchSize": 50,
+  "pollSeconds": 1,
+  "requestTimeoutSeconds": 10,
+  "maxAttempts": 20,
+  "retryBaseSeconds": 2,
+  "retryMaxSeconds": 300,
+  "maxLinesPerPoll": 2000,
+  "maxSendBatchesPerPoll": 10,
+  "mappings": {
+    "player-001": {
+      "gameId": 1,
+      "participationId": 42,
+      "userId": null,
+      "attributionAmbiguous": true
+    }
+  }
+}

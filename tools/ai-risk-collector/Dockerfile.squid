@@ -1,0 +1,14 @@
+FROM ubuntu:24.04
+
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        apache2-utils ca-certificates squid \
+    && rm -rf /var/lib/apt/lists/* \
+    && install -d -o proxy -g proxy -m 0750 /run/squid /var/log/squid /var/spool/squid
+
+COPY squid.conf /etc/squid/squid.conf
+
+EXPOSE 3128
+USER proxy
+
+ENTRYPOINT ["/bin/sh", "-c", "umask 027; exec squid -N -f /etc/squid/squid.conf"]

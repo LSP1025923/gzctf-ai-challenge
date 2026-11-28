@@ -1,0 +1,6 @@
+tests
+runtime
+secrets
+*.db
+*.log
+__pycache__

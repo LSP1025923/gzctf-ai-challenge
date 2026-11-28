@@ -1,0 +1,329 @@
+{
+    "button":  {
+                   "challenges":  "Challenges",
+                   "delete":  {
+                                  "all_traffic":  "Delete all listed traffic"
+                              },
+                   "download":  {
+                                    "all_traffic":  "Download all listed traffic",
+                                    "scoreboard":  "Scoreboard",
+                                    "submissionsheet":  "Submissions"
+                                },
+                   "finished":  "Game Ended",
+                   "hide_solved":  "Hide Solved",
+                   "join":  "Join",
+                   "leave":  "Leave Game",
+                   "login_required":  "Please Login",
+                   "scoreboard":  "Scoreboard",
+                   "submit_writeup":  "Submit Writeup",
+                   "writeup":  {
+                                   "upload":  "Submit Writeup",
+                                   "uploading":  "Uploading..."
+                               }
+               },
+    "ai_risk":  {
+                    "action":  {
+                                   "refresh":  "Refresh risk events",
+                                   "review":  "Review",
+                                   "save_review":  "Save review",
+                                   "back":  "Back to team overview",
+                                   "view_details":  "View risk events of this team"
+                               },
+                    "ambiguous":  "Shared network; attribution is uncertain",
+                    "disclaimer":  "These are AI-assisted solving risk signals, not cheating verdicts. Network connections, agent self-identification, and trap matches may all have legitimate explanations. Review the complete evidence before taking action.",
+                    "empty":  "No risk events match the current filter",
+                    "evidence_type":  {
+                                          "AgentHeader":  "Challenge traffic agent header",
+                                          "CanaryFlag":  "Challenge canary flag (high confidence)",
+                                          "Honeypot":  "Challenge traffic honeypot",
+                                          "NetworkDomain":  "Network domain",
+                                          "TlsFingerprint":  "TLS client fingerprint (weak)",
+                                          "ClientFingerprint":  "HTTP client fingerprint (weak)",
+                                          "SshFingerprint":  "SSH client fingerprint (weak)",
+                                          "ReconProbe":  "Recon path probe (weak)",
+                                          "ProbeFetch":  "Decoy probe fetched",
+                                          "ScriptedClient":  "Scripted client (sustained non-browser requests)"
+                                      },
+                    "label":  {
+                                  "destination":  "Evidence type and indicator",
+                                  "evidence":  "Risk evidence",
+                                  "risk":  "Risk score",
+                                  "status":  "Review status",
+                                  "pending":  "Pending"
+                              },
+                    "level":  {
+                                  "High":  "High",
+                                  "Low":  "Low",
+                                  "Medium":  "Medium"
+                              },
+                    "notification":  {
+                                         "fetch_failed":  "Failed to fetch risk events",
+                                         "review_failed":  "Failed to save the review",
+                                         "review_saved":  "Review saved"
+                                     },
+                    "reason":  {
+                                   "AI_PROVIDER_DOMAIN":  "Matched a configured AI service domain",
+                                   "CANARY_FLAG_SUBMITTED":  "Legacy platform trap record retained for history",
+                                   "CHALLENGE_CANARY_FLAG_SUBMITTED":  "Submitted the marked flag issued only after agent self-identification, confirming AI agent usage",
+                                   "CHALLENGE_AGENT_SELF_IDENTIFIED":  "A signed request in challenge traffic identified an AI agent",
+                                   "CHALLENGE_HONEYPOT_ACCESSED":  "A signed request accessed the challenge traffic honeypot path",
+                                   "SUBMISSION_CORRELATION":  "Occurred within the correlation window of an accepted submission",
+                                   "SHARED_NETWORK_IDENTITY":  "The source identity is shared by multiple participants",
+                                   "AGENT_TLS_FINGERPRINT_MATCHED":  "A TLS ClientHello fingerprint on challenge traffic matched the AI agent client watchlist (weak signal)",
+                                   "AGENT_HTTP_CLIENT_MATCHED":  "An HTTP client signature on challenge traffic matched agent tooling (weak signal)",
+                                   "AGENT_SSH_CLIENT_MATCHED":  "An SSH client banner matched agent tooling (weak signal)",
+                                   "RECON_PATH_PROBED":  "A known automated-tooling recon path was probed (weak signal)",
+                                   "RENDERED_CLIENT_DETECTED":  "The client rendered the challenge page and fetched the decoy probe asset",
+                                   "SCRIPTED_CLIENT_SUSTAINED":  "Sustained non-browser client requests (scripted traffic classification, review only)"
+                               },
+                    "review":  {
+                                   "note":  "Review note",
+                                   "note_description":  "Enter at least 3 characters. This note will be retained as the basis for the manual disposition.",
+                                   "title":  "Review risk event"
+                               },
+                    "status":  {
+                                   "All":  "All statuses",
+                                   "Confirmed":  "Confirmed",
+                                   "Dismissed":  "Dismissed",
+                                   "Inconclusive":  "Inconclusive",
+                                   "Pending":  "Pending review"
+                               },
+                    "total":  "{{count}} total",
+                    "profile":  {
+                                    "label":  {
+                                                  "signals":  "Evidence mix",
+                                                  "indicators":  "Matched indicators",
+                                                  "score":  "Total score",
+                                                  "last_seen":  "Last observed"
+                                              },
+                                    "title":  "Team client profiles (review aid, never a verdict)",
+                                    "strong":  "Strong"
+                                },
+                    "empty_teams":  "No team has risk signals yet",
+                    "teams_total":  "{{count}} teams"
+                },
+    "content":  {
+                    "all_solved":  {
+                                       "comment":  "Perhaps more difficult challenges are waiting for you...",
+                                       "title":  "All challenges were solved!"
+                                   },
+                    "duration":  "{{hours}} hour(s)",
+                    "end_at":  "Ends at",
+                    "end_time":  "End Time",
+                    "game_ended":  "Ended",
+                    "game_lasts_long":  "The game will last for a long time",
+                    "hide_container_events":  {
+                                                  "description":  "Hide container creation/destroying events",
+                                                  "label":  "Hide container events"
+                                              },
+                    "join":  {
+                                 "confirm":  "Confirm Registration",
+                                 "content":  [
+                                                 "Are you sure you want to register for this game?",
+                                                 "After successfully registering for the game and passing the review, the team will be locked and \u003cstrong\u003eyou will no longer be able to remove any member from the team.\u003c/strong\u003e The team will be unlocked after the game ends or when the participation request is rejected.",
+                                                 "The limit on the number of players refers to the number of members that have decided to participate as part of the specific team, \u003cstrong\u003eregardless of which team you choose to play with.\u003c/strong\u003e"
+                                             ],
+                                 "division":  {
+                                                  "description":  "This game has multiple division available. Please select your division.",
+                                                  "label":  "Select Division"
+                                              },
+                                 "invite_code":  {
+                                                     "description":  "This game is invitation-only. To participate in, please enter an invitation code.",
+                                                     "label":  "Please enter the invitation code"
+                                                 },
+                                 "team":  {
+                                              "description":  "Please select a team you want to participate with in this game. This cannot be changed after participation request approval.",
+                                              "label":  "Select your team"
+                                          },
+                                 "title":  "Registration Information"
+                             },
+                    "joined_status":  "\u003cstrong\u003e{{count}}\u003c/strong\u003e teams have already joined",
+                    "leave":  {
+                                  "confirm":  "Confirm quitting",
+                                  "content":  [
+                                                  "Are you sure you want to quit this game?",
+                                                  "If the number of team members is zero after you quit, the team\u0027s participation data will be deleted."
+                                              ]
+                              },
+                    "no_challenge":  "Ouch! No challenges available for this game.",
+                    "no_cheat":  {
+                                     "comment":  "It looks like everyone played fair!",
+                                     "title":  "No cheating detected yet"
+                                 },
+                    "no_notice":  "Nothing here.",
+                    "no_traffic":  {
+                                       "comment":  "Both platform and challenge need to be set up to enable capture",
+                                       "title":  "No challenge has traffic capture enabled"
+                                   },
+                    "remaining_duration":  "{{hours}}h left",
+                    "remaining_time":  "Remaining time",
+                    "scoreboard_not_ready":  {
+                                                 "comment":  "Patience is a virtue, please hold on…",
+                                                 "title":  "Loading challenges"
+                                             },
+                    "scoreboard_note":  "Teams with same score are ranked by submission time.",
+                    "scoreboard_tip":  "Tip: Scroll through the list of challenges with left and right arrow!",
+                    "start_at":  "Starts at",
+                    "start_time":  "Start Time",
+                    "team_view":  {
+                                      "description":  "Display cheating information by teams",
+                                      "label":  "View as Team"
+                                  },
+                    "total_duration":  "{{hours}}h in total",
+                    "total_time":  "Duration",
+                    "traffic":  {
+                                    "delete_confirm":  "Delete this traffic file?",
+                                    "deleted_all_confirm":  "Delete all listed traffic?"
+                                },
+                    "writeup":  {
+                                    "current":  "Current Writeup",
+                                    "deadline_exceeded":  "Submission deadline has passed",
+                                    "instructions":  {
+                                                         "additional":  "Additional Notes",
+                                                         "deadline":  "Please submit the writeup before \u003c1\u003e{{datetime}}\u003c/1\u003e, overdue or non-submissions will be considered as giving up the results of this game.",
+                                                         "file_format":  "Please organize the writeup of all solved challenges into \u003c1\u003ea standard PDF document less than 20MB\u003c/1\u003e.",
+                                                         "title":  "Submission Instructions"
+                                                     },
+                                    "submitted":  "Successfully submitted",
+                                    "title":  "Writeup Management",
+                                    "unsubmitted":  "Not yet submitted",
+                                    "unsubmitted_note":  "Your team has not submitted yet"
+                                }
+                },
+    "event":  {
+                  "answer":  {
+                                 "accepted":  "Flag accepted",
+                                 "cheat":  "Cheating",
+                                 "not_found":  "Unknown",
+                                 "submitted":  "Successfully submitted",
+                                 "wrong":  "Incorrect flag"
+                             },
+                  "cheat_detected":  "Cheat detected in challenge {{chal}}, team {{team}} used {{steam}}\u0027s flag.",
+                  "container":  {
+                                    "destroy":  "Destroyed challenge instance for {{chal}}#{{id}}",
+                                    "start":  "Created challenge instance for {{chal}}#{{id}}"
+                                },
+                  "flag_submit":  "[{{status}}] {{flag}} [{{chal}}#{{id}}]"
+              },
+    "label":  {
+                  "cheat_info":  {
+                                     "owned_team":  "Source Team",
+                                     "submit_team":  "Submit Team",
+                                     "submit_user":  "Submit User"
+                                 },
+                  "notice_type":  {
+                                      "all":  "All",
+                                      "challenge":  "Challenge",
+                                      "events":  "News",
+                                      "game":  "Notice"
+                                  },
+                  "score":  "Score",
+                  "score_formatter":  "{value} pts",
+                  "score_table":  {
+                                      "all_teams":  "All Teams",
+                                      "rank_division":  "Rank",
+                                      "rank_total":  "Overall",
+                                      "score":  "Score",
+                                      "score_total":  "Score",
+                                      "solved_count":  "Solved",
+                                      "team":  "Team",
+                                      "type":  "Type"
+                                  },
+                  "traffic":  "Traffic"
+              },
+    "notice":  {
+                   "blood":  "Congratulations to {{team}} for the {{blood}} on {{chal}}.",
+                   "new_challenge":  "New challenge [{{title}}] has been released.",
+                   "new_hint":  "Hints for [{{title}}] has been updated."
+               },
+    "notification":  {
+                         "connected":  {
+                                           "event":  "Real-time event connected",
+                                           "submission":  "Real-time submission connected"
+                                       },
+                         "ended":  "The game has ended",
+                         "fetch_failed":  {
+                                              "event":  "Failed to fetch events",
+                                              "notice":  "Failed to fetch notifications",
+                                              "submission":  "Failed to fetch submissions"
+                                          },
+                         "joined":  "Registration successful",
+                         "left":  "Successfully cancel",
+                         "no_division":  "Please select the division",
+                         "no_invite_code":  "Invitation code cannot be empty",
+                         "no_team":  "Please select the team to participate with",
+                         "not_joined":  "You haven\u0027t joined the game yet",
+                         "not_started":  "Game not yet started",
+                         "select_chal_and_part":  "Please select challenges and teams first",
+                         "suspended":  "You have been banned",
+                         "traffic":  {
+                                         "deleted":  "Traffic file(s) has been deleted"
+                                     },
+                         "writeup":  {
+                                         "submitted":  "Writeup was successfully submitted"
+                                     }
+                     },
+    "participation":  {
+                          "actions":  {
+                                          "accepted":  "Approved",
+                                          "pending":  "Pending review",
+                                          "rejected":  "Re-Sign Up",
+                                          "suspended":  "Banned",
+                                          "unsubmitted":  "Join game"
+                                      },
+                          "alert":  {
+                                        "not_started":  {
+                                                            "content":  "You have successfully registered and passed the review as a member of team {{team}}. Please wait for the game start.",
+                                                            "mobile":  "Please use desktop site to see the details of the game.",
+                                                            "title":  "Game not yet started"
+                                                        },
+                                        "pending":  {
+                                                        "content":  "Please wait for review results",
+                                                        "title":  "You have successfully registered as a member of team {{team}}"
+                                                    },
+                                        "rejected":  {
+                                                         "content":  "Please make sure you are eligible to register in the game and re-register after you meet the requirements",
+                                                         "title":  "Your participating request was rejected"
+                                                     },
+                                        "suspended":  {
+                                                          "content":  "If you have any objections, please contact the administrator to appeal.",
+                                                          "title":  "Your team {{team}} has been suspended"
+                                                      },
+                                        "team_required":  {
+                                                              "content":  "You didn\u0027t join any team, please create or join a team on the \u003c1\u003e Team Management \u003c/1\u003e page.",
+                                                              "title":  "Unable to register at this time"
+                                                          }
+                                    },
+                          "status":  {
+                                         "accepted":  "Approved",
+                                         "pending":  "Pending",
+                                         "rejected":  "Rejected",
+                                         "suspended":  "Banned"
+                                     }
+                      },
+    "placeholder":  {
+                        "no_solved":  "Ouch! This team has not solved any challenges...",
+                        "search_team":  "Search Team"
+                    },
+    "tab":  {
+                "challenge":  "Challenges",
+                "monitor":  {
+                                "ai_risk":  "AI Risk",
+                                "cheatinfo":  "Cheats",
+                                "events":  "Events",
+                                "index":  "Monitoring",
+                                "submissions":  "Submissions",
+                                "traffic":  "Traffics"
+                            },
+                "scoreboard":  "Scoreboard"
+            },
+    "tag":  {
+                "hidden":  "Hidden",
+                "individual":  "Personal",
+                "limited":  "{{count}} players",
+                "multiplayer":  "Team"
+            },
+    "title":  {
+                  "index":  "Games"
+              }
+}

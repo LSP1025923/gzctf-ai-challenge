@@ -1,0 +1,50 @@
+services:
+  squid:
+    build:
+      context: .
+      dockerfile: Dockerfile.squid
+    container_name: gzctf-ai-proxy
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3128:3128"
+    volumes:
+      - ./runtime/squid-log:/var/log/squid
+      - ./secrets/squid.passwd:/etc/squid/passwords:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+      - /run/squid:size=1m,uid=13,gid=13,mode=0750
+      - /var/spool/squid:size=16m,uid=13,gid=13,mode=0750
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  collector:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: gzctf-ai-collector
+    restart: unless-stopped
+    depends_on:
+      - squid
+    env_file:
+      - ./secrets/collector.env
+    volumes:
+      - ./config.json:/etc/gzctf-ai/config.json:ro
+      - ./runtime/squid-log:/var/log/squid:ro
+      - ./runtime/collector:/var/lib/gzctf-ai
+    networks:
+      - platform
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  platform:
+    external: true
+    name: gzctf_gznet
